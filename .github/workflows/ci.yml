@@ -33,4 +33,4 @@ jobs:
         run: |
           moon version --all
           moon update
-          ./check.sh
+          moon run --target wasm check.mbtx

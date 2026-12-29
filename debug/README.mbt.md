@@ -41,8 +41,9 @@ The legacy generator is a separate executable module:
 * `debug_deriving_examples/`: an example using the last published library
 * `debug_deriving_examples_local_deps/`: the same example using this checkout
 
-Run `./check.sh` from the repository root to install the checked-out generator
-into a temporary directory and validate all four module roots.
+Run `moon run --target wasm check.mbtx` from the repository root to install the
+checked-out generator into a temporary directory and validate all four module
+roots.
 
 ## Quickstart
 

@@ -1,0 +1,100 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+async fn is_repo_root(dir : @path.Path) -> Bool {
+  @fs.exists((dir / "debug" / "moon.mod").to_string()) &&
+  @fs.exists((dir / "debug_deriving" / "moon.mod").to_string())
+}
+
+///|
+async fn find_repo_root_from(start : @path.Path) -> String? {
+  for cur = start {
+    if is_repo_root(cur) {
+      return Some(@fs.realpath(cur.to_string()))
+    }
+    let parent = cur.dirname()
+    if parent == cur {
+      return None
+    }
+    continue parent
+  }
+}
+
+///|
+async fn find_repo_root() -> String {
+  if @env.args() is [arg0, ..] {
+    if find_repo_root_from(@path.Path(arg0).dirname()) is Some(root) {
+      return root
+    }
+  }
+  if @env.current_dir() is Some(cwd) {
+    if find_repo_root_from(@path.Path(cwd)) is Some(root) {
+      return root
+    }
+  }
+  @fs.realpath(".")
+}
+
+///|
+async fn run_moon(
+  args : ArrayView[String],
+  cwd~ : String,
+  extra_env? : Map[String, String],
+) -> Unit {
+  ignore(
+    @process.run("moon", args, cwd~, extra_env?, accepted_exit_code=code => {
+      code == 0
+    }),
+  )
+}
+
+///|
+fn main {
+  let repo_root = find_repo_root()
+  let target = match @env.get_env_var("MOONBIT_TEST_TARGET") {
+    Some(value) if !value.is_empty() => value
+    _ => "wasm-gc"
+  }
+  let tool_dir = @fs.tmpdir(prefix="debug-check-")
+  @async.with_task_group(group => {
+    group.add_defer(() => {
+      @fs.remove(tool_dir, recursive=true, allow_missing=true)
+    })
+    run_moon(["install", "./debug_deriving", "--bin", tool_dir], cwd=repo_root)
+    let path_env = match @env.get_env_var("PATH") {
+      Some(existing) if !existing.is_empty() =>
+        "\{tool_dir}\{@path.delimiter}\{existing}"
+      _ => tool_dir
+    }
+    let extra_env = { "PATH": path_env }
+    let modules = [
+      "debug", "debug_deriving", "debug_deriving_examples", "debug_deriving_examples_local_deps",
+    ]
+    for module_dir in modules {
+      run_moon(["-C", module_dir, "fmt", "--check"], cwd=repo_root, extra_env~)
+      run_moon(
+        ["-C", module_dir, "check", "--target", target, "--deny-warn"],
+        cwd=repo_root,
+        extra_env~,
+      )
+      run_moon(
+        ["-C", module_dir, "build", "--target", target, "--deny-warn"],
+        cwd=repo_root,
+        extra_env~,
+      )
+      run_moon(
+        ["-C", module_dir, "test", "--target", target, "--deny-warn"],
+        cwd=repo_root,
+        extra_env~,
+      )
+    }
+  })
+}
