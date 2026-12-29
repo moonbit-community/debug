@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 struct Person {
   name : String
   age : Int32
-} derive(Eq)
+}
 
 ///|
 pub impl Debug for Person with fn debug(self) {
@@ -13,11 +14,12 @@ pub impl Debug for Person with fn debug(self) {
 }
 
 ///|
+#derive(Eq)
 enum Expr {
   Lit(Int32)
   Var(String)
   Add(left~ : Expr, right~ : Expr)
-} derive(Eq)
+}
 
 ///|
 pub impl Debug for Expr with fn debug(self) {

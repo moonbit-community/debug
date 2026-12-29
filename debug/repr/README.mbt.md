@@ -120,7 +120,7 @@ test {
   match r {
     Enum(
       "A",
-      [EnumLabeledArg("x", Fixnum("1")), EnumLabeledArg("y", StringLit("hi"))]
+      [EnumLabeledArg("x", Fixnum("1")), EnumLabeledArg("y", StringLit("hi"))],
     ) => ()
     _ => fail("unexpected Repr shape for labeled ctor A(x=Int, y=String)")
   }
