@@ -55,7 +55,7 @@ test "repr: traverse can hide fields" {
       [
         RecordField("user", StringLit("alice")),
         RecordField("password", Omitted),
-      ]
+      ],
     ) => ()
     _ => fail("expected traverse to omit password")
   }

@@ -21,5 +21,6 @@ The input types marked `#debug.derive` receive implementations of the legacy
 `moonbit-community/debug.Debug` trait. Public types also receive an explicit
 `debug` method extension, preserving the old generated API on current compilers.
 The two sibling example modules demonstrate registry and local source library
-dependencies. `../check.sh` installs the tool into a temporary directory and
-checks the library, generator, and both examples without using `bin-deps`.
+dependencies. `moon run --target wasm ../check.mbtx` installs the tool into a
+temporary directory and checks the library, generator, and both examples without
+using `bin-deps`.
